@@ -1,0 +1,107 @@
+#register-main-layout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Helvetica', sans-serif;
+    width: 100vw;
+    height: 100vh;
+}
+#register-main-layout .register-container {
+    display: grid;
+    grid-template-columns: 2.1fr 1fr;
+    border: #c9cacb 1px solid;
+    width: 60vw;
+    max-width: 70vw;
+    height: auto;
+    padding: 40px 30px;
+    border-radius: 10px;
+    gap: 50px;
+}
+
+#register-main-layout .register-container .register-logo{
+    width: 70px;
+}
+
+#register-main-layout input {
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid #c9cacb;
+    padding: 10px;
+}
+
+#register-main-layout  input:focus {
+    outline: none;
+    border: 2.5px solid #4285F4;
+}
+
+#register-main-layout .register-container h1 {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+}
+
+#register-main-layout .register-container h3 {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+#register-main-layout .register-container p {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+}
+
+#register-main-layout .register-container .-name, .-password{
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+#register-main-layout .register-container .-name input ,.-password input{
+    width: 100%;
+}
+
+#register-main-layout .register-container .-email{
+    width: 100%;
+    margin-bottom: -3px;
+}
+
+#register-main-layout .register-container .-buttons {
+    display: flex;
+    margin-top: 20px;
+    justify-content: space-between;
+}
+
+#register-main-layout .register-container .-buttons .-cancel{
+    border: none;
+    color: #4285F4;
+    background-color: transparent;
+    font-weight: 600;
+    font-size: 1.3rem;
+    padding: 0;
+}
+
+#register-main-layout .register-container .-buttons .-next{
+    background-color: #4285F4;
+    border: none;
+    color: white;
+    padding: 7px 23px;
+    border-radius: 5px;
+}
+
+#register-main-layout .register-container .-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    color: rgb(56, 56, 56);
+    flex-direction: column;
+}
+
+#register-main-layout .register-container .-icon p {
+    text-align: center;
+}
+
+#register-main-layout .register-container .-icon .register-logo{
+    height: 40%;
+    width: auto;
+}

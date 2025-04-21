@@ -1,0 +1,99 @@
+#login-main-layout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #ebeded;
+}
+
+#login-main-layout .login-container {
+    display: flex;
+    flex-direction: column;
+    padding: 25px 30px;
+    border-radius: 20px;
+    background-color: white;
+    min-width: 70%;
+    max-height: 50%;
+}
+
+#login-main-layout .login-container .-logo {
+    height: 30px;
+}
+
+#login-main-layout .login-container .-login-logo{
+    height: 30px;
+    width: auto;
+}
+
+#login-main-layout .login-container .-login-subcontainer{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    font-family: 'Helvetica', sans-serif;
+    height: auto;
+}
+
+#login-main-layout .login-container .-login-subcontainer .-header{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    height: 300px;
+}
+
+#login-main-layout .login-container .-login-subcontainer .-header h1{
+    font-size:3rem;
+    margin: 13px 0 10px 0;
+}
+
+#login-main-layout .login-container .-login-subcontainer .-header h3 {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    font-weight: 500;
+    margin: 0;
+}
+
+#login-main-layout .-form {
+    padding-top: 13px;
+    display: flex;
+    flex-direction: column;
+    height: 80%;
+}
+
+#login-main-layout .-form input{
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid #c9cacb;
+    padding: 20px 10px;
+    margin: 7px 0;
+    width: 100%;
+}
+
+#login-main-layout .-form input:focus{
+    outline: none;
+    border: 2.5px solid #4285F4;
+}
+
+#login-main-layout .-buttons {
+    display: flex;
+    margin-top: auto;
+    justify-content: right;
+    gap: 20px;
+}
+
+#login-main-layout .-buttons .-create-account {
+    border: none;
+    color: #4285F4;
+    background-color: transparent;
+    font-weight: 600;
+    font-size: 1.3rem;
+    padding: 0;
+}
+
+#login-main-layout .-buttons .-sign-in {
+    background-color: #4285F4;
+    border: none;
+    color: white;
+    padding: 7px 23px;
+    border-radius: 15px;
+}
