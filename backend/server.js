@@ -3,9 +3,12 @@ const mysql = require('mysql2');
 const dotenv = require('dotenv');
 const bodyParser = require('body-parser');
 const cors = require('cors');
+const bcrypt = require('bcrypt')
 
 const app = express();
 dotenv.config();
+
+app.use(express.json())
 
 app.use(bodyParser.json());
 app.use(cors());
@@ -163,119 +166,68 @@ app.get('/watch', (req, res) => {
     });
 });
 
+app.post('/register', async (req, res) => {
+    const { password, user_email, first_name, last_name } = req.body;
 
-// **Register User**
-app.post("/register", async (req, res) => {
-    const { user_name, password, user_email, user_profile_picture, first_name, last_name } = req.body;
+    if (!password || !user_email || !first_name || !last_name) {
+        return res.status(400).send('Missing required fields');
+    }
 
     try {
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const createdAt = new Date();
-        const updatedAt = createdAt;
+      const hashedPassword = await bcrypt.hash(password, 10)
+      const createdAt = new Date();
+      const updatedAt = createdAt;
+      
+      await db.execute(
+        `INSERT INTO users (password, user_email, first_name, last_name, user_created_at, user_updated_at) 
+        VALUES (?, ?, ?, ?, ?, ?)`, [hashedPassword, user_email, first_name, last_name, createdAt, updatedAt]);
 
-        db.query(
-            `INSERT INTO users 
-            (user_name, password, user_email, user_profile_picture, first_name, last_name, user_created_at, user_updated_at) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [user_name, hashedPassword, user_email, user_profile_picture, first_name, last_name, createdAt, updatedAt],
-            (err, result) => {
-                if (err) {
-                    console.error(err);
-                    return res.status(500).json({ message: "User registration failed" });
-                }
-                res.status(201).json({ message: "User registered successfully" });
-            }
-        );
+        res.status(201).json({ message: 'User registered successfully' });
     } catch (error) {
-        res.status(500).json({ message: "Error registering user" });
-    }
-});
+        console.error('Error in registration:', error);
+        res.status(500).send('Error in registration');
+}});
 
 
-// **Login User**
-app.post("/login", (req, res) => {
+
+app.post('/login', (req, res) => {
+    console.log('Received login request:', req.body);
     const { user_email, password } = req.body;
 
-    db.query("SELECT * FROM users WHERE user_email = ?", [user_email], async (err, results) => {
-        if (err || results.length === 0) {
-            return res.status(401).json({ message: "Invalid email or password" });
+    if (!user_email || !password) {
+        console.log('Missing email or password');
+        return res.status(400).send('Missing email or password');
+    }
+
+    console.log('Querying database for email:', user_email);
+
+    db.query("SELECT password FROM users WHERE user_email = ?", [user_email], async (err, results) => {
+        if (err) {
+            console.error('Error querying database:', err);
+            return res.status(500).send('Error in login');
         }
 
-        const user = results[0];
-        const isMatch = await bcrypt.compare(password, user.password);
+        console.log('Database returned:', results);
 
-        if (!isMatch) {
-            return res.status(401).json({ message: "Invalid email or password" });
+        if (results.length === 0) {
+            console.log('No user found with email:', user_email);
+            return res.status(401).send('Invalid email or password');
         }
 
-        const token = jwt.sign({ user_id: user.user_id }, "your_jwt_secret", { expiresIn: "1h" });
+        const hashedPassword = results[0].password;
+        console.log('Comparing passwords...');
+        const match = await bcrypt.compare(password, hashedPassword);
+        console.log('Password match result:', match);
 
-        res.json({
-            token,
-            user: {
-                user_id: user.user_id,
-                user_name: user.user_name,
-                user_email: user.user_email,
-                user_profile_picture: user.user_profile_picture,
-                first_name: user.first_name,
-                last_name: user.last_name,
-                user_created_at: user.user_created_at,
-            },
-        });
+        if (match) {
+            res.send('Login Success');
+        } else {
+            console.log('Password mismatch for email:', user_email);
+            res.status(401).send('Invalid email or password');
+        }
     });
 });
 
-// **Get User Profile**
-app.get("/profile", (req, res) => {
-    const token = req.headers.authorization;
-
-    if (!token) return res.status(403).json({ message: "No token provided" });
-
-    jwt.verify(token, "your_jwt_secret", (err, decoded) => {
-        if (err) return res.status(401).json({ message: "Invalid token" });
-
-        db.query("SELECT user_id, user_name, user_email, user_profile_picture, first_name, last_name, user_created_at FROM users WHERE user_id = ?", 
-        [decoded.user_id], 
-        (err, results) => {
-            if (err || results.length === 0) {
-                return res.status(404).json({ message: "User not found" });
-            }
-            res.json(results[0]);
-        });
-    });
-});
-
-// **Update User Profile**
-app.put("/update-profile", (req, res) => {
-    const token = req.headers.authorization;
-    const { user_name, user_email, user_profile_picture, first_name, last_name } = req.body;
-
-    if (!token) return res.status(403).json({ message: "No token provided" });
-
-    jwt.verify(token, "your_jwt_secret", (err, decoded) => {
-        if (err) return res.status(401).json({ message: "Invalid token" });
-
-        const updatedAt = new Date();
-
-        db.query(
-            `UPDATE users SET 
-            user_name = ?, 
-            user_email = ?, 
-            user_profile_picture = ?, 
-            first_name = ?, 
-            last_name = ?, 
-            user_updated_at = ? 
-            WHERE user_id = ?`,
-            [user_name, user_email, user_profile_picture, first_name, last_name, updatedAt, decoded.user_id],
-            (err, result) => {
-                if (err) {
-                    return res.status(500).json({ message: "Profile update failed" });
-                }
-                res.json({ message: "Profile updated successfully" });
-            }
-        );
-    });
-});
 
 
 app.listen(3000, (error) => {    
