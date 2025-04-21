@@ -8,7 +8,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon server.js"
+    "server": "nodemon server.js",
+    "authServer": "nodemon authServer.js",
+    "dev": "concurrently \"npm run server\" \"npm run authServer\""
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -20,6 +22,7 @@
     "mysql2": "^3.12.0"
   },
   "devDependencies": {
+    "concurrently": "^9.1.2",
     "nodemon": "^3.1.9"
   }
 }

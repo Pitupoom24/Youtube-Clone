@@ -29,6 +29,16 @@ db.connect((error) => {
     }
 });
 
+app.listen(3000, (error) => {    
+    if (error){
+        console.log('Error running express');
+    }
+    else{
+        console.log('Server is running on port', 3000, 'No error detected.');
+    }
+});
+
+
 //////////////////////// MAIN //////////////////////
 app.get('/', (req, res) => {
     const query = `
@@ -49,6 +59,7 @@ app.get('/', (req, res) => {
         }
     });
 });
+
 
 //////////////////////// SHORT //////////////////////
 app.get('/short', (req, res) => {
@@ -71,6 +82,7 @@ app.get('/short', (req, res) => {
     });
 });
 
+
 //////////////////////// SUBSCRIBE //////////////////////
 app.get('/subscribe', (req, res) => {
     const query = `
@@ -90,6 +102,7 @@ app.get('/subscribe', (req, res) => {
         }
     });
 });
+
 
 //////////////////////// SEARCH RESULT //////////////////////
 app.get('/result', (req, res) => {
@@ -114,6 +127,7 @@ app.get('/result', (req, res) => {
         }
     });
 });
+
 
 //////////////////////// VDO DISPLAY PAGE //////////////////////
 app.get('/watch', (req, res) => {
@@ -166,6 +180,7 @@ app.get('/watch', (req, res) => {
     });
 });
 
+
 //////////////////////// REGISTER //////////////////////
 app.post('/register', async (req, res) => {
     const { password, user_email, first_name, last_name } = req.body;
@@ -189,46 +204,6 @@ app.post('/register', async (req, res) => {
         res.status(500).send('Error in registration');
 }});
 
-//////////////////////// LOGIN //////////////////////
-app.post('/login', (req, res) => {
-    console.log('Received login request:', req.body);
-    const { user_email, password } = req.body;
-    
-    if (!user_email || !password) {
-        console.log('Missing email or password');
-        return res.status(400).send('Missing email or password');
-    }
-
-    console.log('Querying database for email:', user_email);
-
-    db.query("SELECT password FROM users WHERE user_email = ?", [user_email], async (err, results) => {
-        if (err) {
-            console.error('Error querying database:', err);
-            return res.status(500).send('Error in login');
-        }
-
-        console.log('Database returned:', results);
-
-        if (results.length === 0) {
-            console.log('No user found with email:', user_email);
-            return res.status(401).send('Invalid email or password');
-        }
-
-        const hashedPassword = results[0].password;
-        console.log('Comparing passwords...');
-        const match = await bcrypt.compare(password, hashedPassword);
-        console.log('Password match result:', match);
-
-        if (match) {
-            const user = { email: user_email}
-            const accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET);
-            res.json({ accessToken: accessToken});
-        } else {
-            console.log('Password mismatch for email:', user_email);
-            res.status(401).send('Invalid email or password');
-        }
-    });
-});
 
 //////////////////////// USER INFOMATION //////////////////////
 app.get('/user', authenticateToken, (req, res) => {
@@ -248,13 +223,3 @@ function authenticateToken(req, res, next){
         next();
     })
 }
-
-
-app.listen(3000, (error) => {    
-    if (error){
-        console.log('Error running express');
-    }
-    else{
-        console.log('Server is running on port', 3000, 'No error detected.');
-    }
-});

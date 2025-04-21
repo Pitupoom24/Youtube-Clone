@@ -1,0 +1,83 @@
+const express = require('express');
+const mysql = require('mysql2');
+const dotenv = require('dotenv');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const bcrypt = require('bcrypt')
+const jwt = require('jsonwebtoken')
+const app = express();
+dotenv.config();
+
+app.use(express.json())
+app.use(bodyParser.json());
+app.use(cors());
+
+const db = mysql.createConnection({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USERNAME,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_DATABASE,
+    port: process.env.DB_PORT,
+});
+
+db.connect((error) => {
+    if (error){
+        console.log('Error connecting to MySQL database');
+    }
+    else{
+        console.log('Connected to MySQL database');
+    }
+});
+
+app.listen(4000, (error) => {    
+    if (error){
+        console.log('Error running express');
+    }
+    else{
+        console.log('Server is running on port', 4000, 'No error detected.');
+    }
+});
+
+//////////////////////// LOGIN //////////////////////
+app.post('/login', (req, res) => {
+    console.log('Received login request:', req.body);
+    const { user_email, password } = req.body;
+    
+    if (!user_email || !password) {
+        console.log('Missing email or password');
+        return res.status(400).send('Missing email or password');
+    }
+
+    console.log('Querying database for email:', user_email);
+
+    db.query("SELECT password FROM users WHERE user_email = ?", [user_email], async (err, results) => {
+        if (err) {
+            console.error('Error querying database:', err);
+            return res.status(500).send('Error in login');
+        }
+
+        console.log('Database returned:', results);
+
+        if (results.length === 0) {
+            console.log('No user found with email:', user_email);
+            return res.status(401).send('Invalid email or password');
+        }
+
+        const hashedPassword = results[0].password;
+        console.log('Comparing passwords...');
+        const match = await bcrypt.compare(password, hashedPassword);
+        console.log('Password match result:', match);
+
+        if (match) {
+            const user = { email: user_email}
+            const accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET);
+            res.json({ accessToken: accessToken});
+        } else {
+            console.log('Password mismatch for email:', user_email);
+            res.status(401).send('Invalid email or password');
+        }
+    });
+});
+
+
+
