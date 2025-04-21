@@ -4,12 +4,11 @@ const dotenv = require('dotenv');
 const bodyParser = require('body-parser');
 const cors = require('cors');
 const bcrypt = require('bcrypt')
-
+const jwt = require('jsonwebtoken')
 const app = express();
 dotenv.config();
 
 app.use(express.json())
-
 app.use(bodyParser.json());
 app.use(cors());
 
@@ -30,7 +29,7 @@ db.connect((error) => {
     }
 });
 
-
+//////////////////////// MAIN //////////////////////
 app.get('/', (req, res) => {
     const query = `
     SELECT vl.video_id, vl.video_title, vl.video_url, vl.video_thumbnail, vl.video_updated_at,
@@ -51,7 +50,7 @@ app.get('/', (req, res) => {
     });
 });
 
-
+//////////////////////// SHORT //////////////////////
 app.get('/short', (req, res) => {
     const query = `
     SELECT vs.video_id, vs.video_title, vs.video_url, vs.video_thumbnail, vs.video_updated_at,
@@ -72,6 +71,7 @@ app.get('/short', (req, res) => {
     });
 });
 
+//////////////////////// SUBSCRIBE //////////////////////
 app.get('/subscribe', (req, res) => {
     const query = `
     SELECT u.user_id, u.user_name, u.user_profile_picture,
@@ -91,7 +91,7 @@ app.get('/subscribe', (req, res) => {
     });
 });
 
-
+//////////////////////// SEARCH RESULT //////////////////////
 app.get('/result', (req, res) => {
     const {search_query} = req.query;
 
@@ -115,7 +115,7 @@ app.get('/result', (req, res) => {
     });
 });
 
-
+//////////////////////// VDO DISPLAY PAGE //////////////////////
 app.get('/watch', (req, res) => {
     const {v} = req.query;
     if (!v) {
@@ -166,6 +166,7 @@ app.get('/watch', (req, res) => {
     });
 });
 
+//////////////////////// REGISTER //////////////////////
 app.post('/register', async (req, res) => {
     const { password, user_email, first_name, last_name } = req.body;
 
@@ -188,12 +189,11 @@ app.post('/register', async (req, res) => {
         res.status(500).send('Error in registration');
 }});
 
-
-
+//////////////////////// LOGIN //////////////////////
 app.post('/login', (req, res) => {
     console.log('Received login request:', req.body);
     const { user_email, password } = req.body;
-
+    
     if (!user_email || !password) {
         console.log('Missing email or password');
         return res.status(400).send('Missing email or password');
@@ -220,7 +220,9 @@ app.post('/login', (req, res) => {
         console.log('Password match result:', match);
 
         if (match) {
-            res.send('Login Success');
+            const user = { email: user_email}
+            const accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET);
+            res.json({ accessToken: accessToken});
         } else {
             console.log('Password mismatch for email:', user_email);
             res.status(401).send('Invalid email or password');
@@ -228,6 +230,24 @@ app.post('/login', (req, res) => {
     });
 });
 
+//////////////////////// USER INFOMATION //////////////////////
+app.get('/user', authenticateToken, (req, res) => {
+    res.json({info: req.user}); 
+})
+
+// Middleware to authenticate token
+function authenticateToken(req, res, next){
+    const authHeader = req.headers['authorization'];        // Bearer + token
+    const token = authHeader &&  authHeader.split(' ')[1]; // remove Bearer -> get token
+    if (token == null) return res.sendStatus(401); // if there is no token
+
+    jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
+        if (err) return res.sendStatus(403);
+        console.log('Token verified:', user);
+        req.user = user;
+        next();
+    })
+}
 
 
 app.listen(3000, (error) => {    
