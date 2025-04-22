@@ -38,6 +38,34 @@ app.listen(4000, (error) => {
     }
 });
 
+
+//////////////////////// REGISTER //////////////////////
+app.post('/register', async (req, res) => {
+    const { password, user_email, first_name, last_name } = req.body;
+
+    if (!password || !user_email || !first_name || !last_name) {
+        return res.status(400).send('Missing required fields');
+    }
+
+    try {
+      const hashedPassword = await bcrypt.hash(password, 10)
+      const createdAt = new Date();
+      const updatedAt = createdAt;
+      
+      await db.execute(
+        `INSERT INTO users (password, user_email, first_name, last_name, user_created_at, user_updated_at) 
+        VALUES (?, ?, ?, ?, ?, ?)`, [hashedPassword, user_email, first_name, last_name, createdAt, updatedAt]);
+
+        const user = { email: user_email}
+        const accessToken = generateAccessToken(user)
+        const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET)
+        res.status(201).json({ accessToken: accessToken, refreshToken: refreshToken});
+    } catch (error) {
+        console.error('Error in registration:', error);
+        res.status(500).send('Error in registration');
+}});
+
+
 //////////////////////// LOGIN //////////////////////
 app.post('/login', (req, res) => {
     console.log('Received login request:', req.body);
@@ -70,14 +98,20 @@ app.post('/login', (req, res) => {
 
         if (match) {
             const user = { email: user_email}
-            const accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET);
-            res.json({ accessToken: accessToken});
+            const accessToken = generateAccessToken(user)
+            const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET)
+            res.json({ accessToken: accessToken, refreshToken: refreshToken});
         } else {
             console.log('Password mismatch for email:', user_email);
             res.status(401).send('Invalid email or password');
         }
     });
 });
+
+//////////////////////// NExt //////////////////////
+function generateAccessToken(user) {
+    return jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '15m' });
+}
 
 
 

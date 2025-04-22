@@ -8,6 +8,7 @@ const jwt = require('jsonwebtoken')
 const app = express();
 dotenv.config();
 
+
 app.use(express.json())
 app.use(bodyParser.json());
 app.use(cors());
@@ -84,16 +85,17 @@ app.get('/short', (req, res) => {
 
 
 //////////////////////// SUBSCRIBE //////////////////////
-app.get('/subscribe', (req, res) => {
+app.get('/subscribe', authenticateToken, (req, res) => {
     const query = `
     SELECT u.user_id, u.user_name, u.user_profile_picture,
         c.channel_id, c.channel_name, c.channel_profile_picture
     FROM users u
         JOIN channel_subscribe cs ON u.user_id = cs.user_id
         JOIN channels c ON cs.channel_id = c.channel_id
+    WHERE u.user_email = ?
     `;
 
-    db.query(query, (err, result) => {
+    db.query(query, [req.user.email], (err, result) => {
         if (err){
             console.error('Error fetching subscriptions:', err);
             res.status(500).send('Error fetching subscriptions');
@@ -181,34 +183,72 @@ app.get('/watch', (req, res) => {
 });
 
 
-//////////////////////// REGISTER //////////////////////
-app.post('/register', async (req, res) => {
-    const { password, user_email, first_name, last_name } = req.body;
-
-    if (!password || !user_email || !first_name || !last_name) {
-        return res.status(400).send('Missing required fields');
-    }
-
-    try {
-      const hashedPassword = await bcrypt.hash(password, 10)
-      const createdAt = new Date();
-      const updatedAt = createdAt;
-      
-      await db.execute(
-        `INSERT INTO users (password, user_email, first_name, last_name, user_created_at, user_updated_at) 
-        VALUES (?, ?, ?, ?, ?, ?)`, [hashedPassword, user_email, first_name, last_name, createdAt, updatedAt]);
-
-        res.status(201).json({ message: 'User registered successfully' });
-    } catch (error) {
-        console.error('Error in registration:', error);
-        res.status(500).send('Error in registration');
-}});
-
-
 //////////////////////// USER INFOMATION //////////////////////
 app.get('/user', authenticateToken, (req, res) => {
-    res.json({info: req.user}); 
+    const query = `
+    SELECT user_id, user_name, user_email, user_profile_picture, first_name, last_name, user_created_at, user_updated_at
+    FROM users
+    WHERE user_email = ?
+    `;
+
+    db.query(query, [req.user.email], (err, result) => {
+        if (err){
+            console.error('Error fetching user information:', err);
+            res.status(500).send('Error fetching user information');
+        } else {
+            // res.json({ req: req.user, result: result[0]});
+            res.json(result[0]);
+        }
+    });
 })
+
+app.post('/user-update', authenticateToken, (req, res) => {
+    const { user_name, user_profile_picture, first_name, last_name } = req.body;
+
+    const fields = [];
+    const values = [];
+
+    if (user_name !== undefined) {
+        fields.push('user_name = ?');
+        values.push(user_name);
+    }
+    if (user_profile_picture !== undefined) {
+        fields.push('user_profile_picture = ?');
+        values.push(user_profile_picture);
+    }
+    if (first_name !== undefined) {
+        fields.push('first_name = ?');
+        values.push(first_name);
+    }
+    if (last_name !== undefined) {
+        fields.push('last_name = ?');
+        values.push(last_name);
+    }
+
+    if (fields.length === 0) {
+        return res.status(400).send('No valid fields provided to update');
+    }
+
+    // Always update timestamp
+    fields.push('user_updated_at = NOW()');    
+
+    const query = `
+        UPDATE users
+        SET ${fields.join(', ')}
+        WHERE user_email = ?
+    `;
+    values.push(req.user.email);
+
+    db.query(query, values, (err, result) => {
+        if (err) {
+            console.error('Error updating user information:', err);
+            res.status(500).send('Error updating user information');
+        } else {
+            res.json({ message: 'User information updated successfully' });
+        }
+    });
+});
+
 
 // Middleware to authenticate token
 function authenticateToken(req, res, next){
