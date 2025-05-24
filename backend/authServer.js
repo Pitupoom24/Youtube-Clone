@@ -17,7 +17,7 @@ app.use(bodyParser.json());
 app.use(cors({
     origin: 'http://localhost:5173', // Your React app origin
     credentials: true,               // Allow credentials (cookies)
-  }));
+}));
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
@@ -28,19 +28,19 @@ const db = mysql.createConnection({
 });
 
 db.connect((error) => {
-    if (error){
+    if (error) {
         console.log('Error connecting to MySQL database');
     }
-    else{
+    else {
         console.log('Connected to MySQL database');
     }
 });
 
-app.listen(4000, (error) => {    
-    if (error){
+app.listen(4000, (error) => {
+    if (error) {
         console.log('Error running express');
     }
-    else{
+    else {
         console.log('Server is running on port', 4000, 'No error detected.');
     }
 });
@@ -55,15 +55,15 @@ app.post('/register', async (req, res) => {
     }
 
     try {
-      const hashedPassword = await bcrypt.hash(password, 10)
-      const createdAt = new Date();
-      const updatedAt = createdAt;
-      
-      await db.execute(
-        `INSERT INTO users (password, user_email, first_name, last_name, user_created_at, user_updated_at) 
+        const hashedPassword = await bcrypt.hash(password, 10)
+        const createdAt = new Date();
+        const updatedAt = createdAt;
+
+        await db.execute(
+            `INSERT INTO users (password, user_email, first_name, last_name, user_created_at, user_updated_at) 
         VALUES (?, ?, ?, ?, ?, ?)`, [hashedPassword, user_email, first_name, last_name, createdAt, updatedAt]);
 
-        const user = { email: user_email}
+        const user = { email: user_email }
         const accessToken = generateAccessToken(user)
         const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET)
         res.cookie('accessToken', accessToken, {
@@ -71,21 +71,22 @@ app.post('/register', async (req, res) => {
             secure: true,            // Only send over HTTPS
             sameSite: 'Strict',      // CSRF protection
             maxAge: 24 * 60 * 60 * 1000 // 1 day
-          });
+        });
         res.status(201).json({ message: 'Authenticated successfully' });
 
         // res.status(201).json({ accessToken: accessToken, refreshToken: refreshToken});
     } catch (error) {
         console.error('Error in registration:', error);
         res.status(500).send('Error in registration');
-}});
+    }
+});
 
 
 //////////////////////// LOGIN //////////////////////
 app.post('/login', (req, res) => {
     console.log('Received login request:', req.body);
     const { user_email, password } = req.body;
-    
+
     if (!user_email || !password) {
         console.log('Missing email or password');
         return res.status(400).send('Missing email or password');
@@ -112,7 +113,7 @@ app.post('/login', (req, res) => {
         console.log('Password match result:', match);
 
         if (match) {
-            const user = { email: user_email}
+            const user = { email: user_email }
             const accessToken = generateAccessToken(user)
             const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET)
 
@@ -121,7 +122,7 @@ app.post('/login', (req, res) => {
                 secure: true,            // Only send over HTTPS
                 sameSite: 'Strict',      // CSRF protection
                 maxAge: 24 * 60 * 60 * 1000 // 1 day
-              });
+            });
             res.status(201).json({ message: 'Authenticated successfully' });
             // res.json({ accessToken: accessToken, refreshToken: refreshToken});
         } else {

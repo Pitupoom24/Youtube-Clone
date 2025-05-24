@@ -18,7 +18,7 @@ app.use(bodyParser.json());
 app.use(cors({
     origin: 'http://localhost:5173', // Your React app origin
     credentials: true,               // Allow credentials (cookies)
-  }));
+}));
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
@@ -29,19 +29,19 @@ const db = mysql.createConnection({
 });
 
 db.connect((error) => {
-    if (error){
+    if (error) {
         console.log('Error connecting to MySQL database');
     }
-    else{
+    else {
         console.log('Connected to MySQL database');
     }
 });
 
-app.listen(3000, (error) => {    
-    if (error){
+app.listen(3000, (error) => {
+    if (error) {
         console.log('Error running express');
     }
-    else{
+    else {
         console.log('Server is running on port', 3000, 'No error detected.');
     }
 });
@@ -58,11 +58,11 @@ app.get('/', (req, res) => {
     `;
 
     db.query(query, (error, result) => {
-        if (error){
+        if (error) {
             console.error('Error fetching videos:', error);
             res.status(500).send('Error fetching videos');
         }
-        else{
+        else {
             res.json(result);
         }
     });
@@ -80,11 +80,11 @@ app.get('/short', (req, res) => {
     `;
 
     db.query(query, (error, result) => {
-        if (error){
+        if (error) {
             console.error('Error fetching videos:', error);
             res.status(500).send('Error fetching videos');
         }
-        else{
+        else {
             res.json(result);
         }
     });
@@ -103,7 +103,7 @@ app.get('/subscribe', authenticateToken, (req, res) => {
     `;
 
     db.query(query, [req.user.email], (err, result) => {
-        if (err){
+        if (err) {
             console.error('Error fetching subscriptions:', err);
             res.status(500).send('Error fetching subscriptions');
         } else {
@@ -115,7 +115,7 @@ app.get('/subscribe', authenticateToken, (req, res) => {
 
 //////////////////////// SEARCH RESULT //////////////////////
 app.get('/result', (req, res) => {
-    const {search_query} = req.query;
+    const { search_query } = req.query;
 
     const query = `
     SELECT vl.video_id, vl.video_title, vl.video_created_at, vl.video_thumbnail,
@@ -128,7 +128,7 @@ app.get('/result', (req, res) => {
     `;
 
     db.query(query, [`%${search_query}%`, `%${search_query}%`], (error, result) => {
-        if (error){
+        if (error) {
             console.log('Error in searching:', error);
             res.status(500).send('Error in searching');
         } else {
@@ -140,7 +140,7 @@ app.get('/result', (req, res) => {
 
 //////////////////////// VDO DISPLAY PAGE //////////////////////
 app.get('/watch', (req, res) => {
-    const {v} = req.query;
+    const { v } = req.query;
     if (!v) {
         res.status(400).send('Invalid video parameter');
         return;
@@ -181,7 +181,7 @@ app.get('/watch', (req, res) => {
             const video = result[0];
             const comments = video.comments.split('\n').map(comment => {
                 const [username, content] = comment.split(': ');
-                return {[username]: {content}};
+                return { [username]: { content } };
             });
             video.comments = comments;
             res.json([video]);
@@ -199,7 +199,7 @@ app.get('/user', authenticateToken, (req, res) => {
     `;
 
     db.query(query, [req.user.email], (err, result) => {
-        if (err){
+        if (err) {
             console.error('Error fetching user information:', err);
             res.status(500).send('Error fetching user information');
         } else {
@@ -236,8 +236,7 @@ app.post('/user-update', authenticateToken, (req, res) => {
         return res.status(400).send('No valid fields provided to update');
     }
 
-    // Always update timestamp
-    fields.push('user_updated_at = NOW()');    
+    fields.push('user_updated_at = NOW()');
 
     const query = `
         UPDATE users
@@ -258,7 +257,7 @@ app.post('/user-update', authenticateToken, (req, res) => {
 
 
 // Middleware to authenticate token
-function authenticateToken(req, res, next){
+function authenticateToken(req, res, next) {
     // const authHeader = req.headers['authorization'];        // Bearer + token
     // const token = authHeader &&  authHeader.split(' ')[1]; // remove Bearer -> get token
     // if (token == null) return res.sendStatus(401); // if there is no token
