@@ -9,9 +9,16 @@ const app = express();
 dotenv.config();
 
 
+const cookieParser = require('cookie-parser');
+app.use(cookieParser());
 app.use(express.json())
 app.use(bodyParser.json());
-app.use(cors());
+// app.use(cors());
+
+app.use(cors({
+    origin: 'http://localhost:5173', // Your React app origin
+    credentials: true,               // Allow credentials (cookies)
+  }));
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
@@ -252,9 +259,13 @@ app.post('/user-update', authenticateToken, (req, res) => {
 
 // Middleware to authenticate token
 function authenticateToken(req, res, next){
-    const authHeader = req.headers['authorization'];        // Bearer + token
-    const token = authHeader &&  authHeader.split(' ')[1]; // remove Bearer -> get token
-    if (token == null) return res.sendStatus(401); // if there is no token
+    // const authHeader = req.headers['authorization'];        // Bearer + token
+    // const token = authHeader &&  authHeader.split(' ')[1]; // remove Bearer -> get token
+    // if (token == null) return res.sendStatus(401); // if there is no token
+
+    const token = req.cookies.accessToken;
+
+    if (!token) return res.sendStatus(401);
 
     jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
         if (err) return res.sendStatus(403);

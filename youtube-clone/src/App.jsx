@@ -3,8 +3,9 @@ import MainLayout from "./layout/MainLayout"
 import SearchPage from "./layout/Search/SearchPage"
 import Register from "./layout/Register/Register"
 import Login from "./layout/Login/Login"
-
+import User from "./layout/User/User"
 function App() {
+
 
 
   return (
@@ -14,8 +15,7 @@ function App() {
         <Route path='/results' element={<SearchPage></SearchPage>}/>
         <Route path='/register' element={<Register></Register>}/>
         <Route path='/login' element={<Login></Login>}/>
-
-      </Routes>
+        <Route path='/user' element={<User></User>}/></Routes>
     </BrowserRouter>
   )
 }

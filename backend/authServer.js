@@ -8,9 +8,16 @@ const jwt = require('jsonwebtoken')
 const app = express();
 dotenv.config();
 
+const cookieParser = require('cookie-parser');
+app.use(cookieParser());
 app.use(express.json())
 app.use(bodyParser.json());
-app.use(cors());
+// app.use(cors());
+
+app.use(cors({
+    origin: 'http://localhost:5173', // Your React app origin
+    credentials: true,               // Allow credentials (cookies)
+  }));
 
 const db = mysql.createConnection({
     host: process.env.DB_HOST,
@@ -59,7 +66,15 @@ app.post('/register', async (req, res) => {
         const user = { email: user_email}
         const accessToken = generateAccessToken(user)
         const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET)
-        res.status(201).json({ accessToken: accessToken, refreshToken: refreshToken});
+        res.cookie('accessToken', accessToken, {
+            httpOnly: true,
+            secure: true,            // Only send over HTTPS
+            sameSite: 'Strict',      // CSRF protection
+            maxAge: 24 * 60 * 60 * 1000 // 1 day
+          });
+        res.status(201).json({ message: 'Authenticated successfully' });
+
+        // res.status(201).json({ accessToken: accessToken, refreshToken: refreshToken});
     } catch (error) {
         console.error('Error in registration:', error);
         res.status(500).send('Error in registration');
@@ -100,7 +115,15 @@ app.post('/login', (req, res) => {
             const user = { email: user_email}
             const accessToken = generateAccessToken(user)
             const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET)
-            res.json({ accessToken: accessToken, refreshToken: refreshToken});
+
+            res.cookie('accessToken', accessToken, {
+                httpOnly: true,
+                secure: true,            // Only send over HTTPS
+                sameSite: 'Strict',      // CSRF protection
+                maxAge: 24 * 60 * 60 * 1000 // 1 day
+              });
+            res.status(201).json({ message: 'Authenticated successfully' });
+            // res.json({ accessToken: accessToken, refreshToken: refreshToken});
         } else {
             console.log('Password mismatch for email:', user_email);
             res.status(401).send('Invalid email or password');

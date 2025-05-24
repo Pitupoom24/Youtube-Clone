@@ -37,7 +37,7 @@ function Register() {
       setPassword('');
       setConfirmPassword('');
 
-      navigate('/');
+      navigate('/user');
 
       } catch (err) {
         if (err.response) {
