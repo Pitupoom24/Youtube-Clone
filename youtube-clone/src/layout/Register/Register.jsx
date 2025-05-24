@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './RegisterStyle.css'
 
-
-
 function Register() {
   const navigate = useNavigate();
 
