@@ -92,7 +92,7 @@ app.get('/short', (req, res) => {
 
 
 //////////////////////// SUBSCRIBE //////////////////////
-app.get('/subscribe', authenticateToken, (req, res) => {
+app.get('/subscribe', verifyToken, (req, res) => {
     const query = `
     SELECT u.user_id, u.user_name, u.user_profile_picture,
         c.channel_id, c.channel_name, c.channel_profile_picture
@@ -191,25 +191,24 @@ app.get('/watch', (req, res) => {
 
 
 //////////////////////// USER INFOMATION //////////////////////
-app.get('/user', authenticateToken, (req, res) => {
+app.get('/user', verifyToken, (req, res) => {
     const query = `
     SELECT user_id, user_name, user_email, user_profile_picture, first_name, last_name, user_created_at, user_updated_at
     FROM users
     WHERE user_email = ?
     `;
 
-    db.query(query, [req.user.email], (err, result) => {
+    db.query(query, [req.user.user_email], (err, result) => {
         if (err) {
             console.error('Error fetching user information:', err);
             res.status(500).send('Error fetching user information');
         } else {
-            // res.json({ req: req.user, result: result[0]});
             res.json(result[0]);
         }
     });
 })
 
-app.post('/user-update', authenticateToken, (req, res) => {
+app.post('/user-update', verifyToken, (req, res) => {
     const { user_name, user_profile_picture, first_name, last_name } = req.body;
 
     const fields = [];
@@ -256,20 +255,53 @@ app.post('/user-update', authenticateToken, (req, res) => {
 });
 
 
+
 // Middleware to authenticate token
-function authenticateToken(req, res, next) {
-    // const authHeader = req.headers['authorization'];        // Bearer + token
-    // const token = authHeader &&  authHeader.split(' ')[1]; // remove Bearer -> get token
-    // if (token == null) return res.sendStatus(401); // if there is no token
+function verifyToken(req, res, next) {
+    const token = req.body.token || req.query.token || req.headers['x-access-token'];
 
-    const token = req.cookies.accessToken;
+    if (!token) {
+        return res.status(403).send('A token is required for authentication');
+    }
 
-    if (!token) return res.sendStatus(401);
+    try {
+        const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+        req.user = decoded;
+        console.log('Decoded token:', decoded);
+        console.log('User:', req.user);
+    } catch (err) {
+        return res.status(401).send('Invalid token');
+    }
 
-    jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
-        if (err) return res.sendStatus(403);
-        console.log('Token verified:', user);
-        req.user = user;
-        next();
-    })
-}
+    return next();
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+// // Middleware to authenticate token
+// function authenticateToken(req, res, next) {
+//     // const authHeader = req.headers['authorization'];        // Bearer + token
+//     // const token = authHeader &&  authHeader.split(' ')[1]; // remove Bearer -> get token
+//     // if (token == null) return res.sendStatus(401); // if there is no token
+
+//     const token = req.cookies.accessToken;
+
+//     if (!token) return res.sendStatus(401);
+
+//     jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
+//         if (err) return res.sendStatus(403);
+//         console.log('Token verified:', user);
+//         req.user = user;
+//         next();
+//     })
+// }
