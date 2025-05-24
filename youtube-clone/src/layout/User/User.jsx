@@ -8,8 +8,11 @@ function User() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
+        const token = localStorage.getItem('token');
         const res = await axios.get('http://localhost:3000/user', {
-          withCredentials: true, // this sends the cookie
+          headers: {
+            'x-access-token': token
+          }
         });
         setUser(res.data);
       } catch (err) {
