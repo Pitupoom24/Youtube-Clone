@@ -146,6 +146,8 @@ app.get('/watch', (req, res) => {
         return;
     }
 
+    const user_email = getUserEmail(req);
+
     const query = `
     SELECT 
     vl.video_id,
@@ -159,7 +161,7 @@ app.get('/watch', (req, res) => {
     c.channel_profile_picture,
     p.view_count,
     p.like_count,
-    (SELECT COUNT(*) FROM channel_subscribe WHERE channel_id = vl.channel_id AND user_id = ?) AS is_subscribed,
+    (SELECT COUNT(*) FROM channel_subscribe cs WHERE cs.channel_id = vl.channel_id AND cs.user_id = (SELECT u.user_id FROM users u WHERE u.user_email=?)) AS is_subscribed,
     (
         SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', cm.comment_text) ORDER BY cm.comment_created_at SEPARATOR '\n') 
         FROM comments cm
@@ -168,25 +170,37 @@ app.get('/watch', (req, res) => {
     ) AS comments
 
     FROM videos_long vl
-    JOIN channels c ON vl.channel_id = c.channel_id
-    JOIN popular p ON vl.video_id = p.video_id
+        JOIN channels c ON vl.channel_id = c.channel_id
+        JOIN popular p ON vl.video_id = p.video_id
+
     WHERE vl.video_id = ?;
     `;
 
-    db.query(query, [v, v], (error, result) => {
+    db.query(query, [user_email, v], (error, result) => {
         if (error) {
             console.error('Error in searching:', error);
             result.status(500).send('Error in searching');
-        } else {
-            const video = result[0];
-            // const comments = video.comments.split('\n').map(comment => {
-            //     const [username, content] = comment.split(': ');
-            //     return { [username]: { content } };
-            // });
-            const comments = null;
-            video.comments = comments;
-            res.json([video]);
+            return;
         }
+
+        if (result.length === 0) {
+            res.status(404).send('Video not found');
+            return;
+        }
+
+        const video = result[0];
+        let comments = [];
+
+        if (video.comments !== null) {
+            comments = video.comments.split('\n').map(comment => {
+                const [username, content] = comment.split(': ');
+                return { [username]: { content } };
+            });
+        }
+
+        video.comments = comments;
+        res.json([video]);
+    
     });
 });
 
@@ -270,13 +284,14 @@ app.patch('/user-update', verifyToken, (req, res) => {
             console.error('Error updating user information:', err);
             res.status(500).send('Error updating user information');
         } else {
-            res.json({ message: 'User information updated successfully',
+            res.json({
+                message: 'User information updated successfully',
                 user_email: user_email,
                 user_name: user_name || req.user.user_name,
                 user_profile_picture: user_profile_picture || req.user.user_profile_picture,
                 first_name: first_name || req.user.first_name,
                 last_name: last_name || req.user.last_name
-             });
+            });
         }
     });
 });
@@ -303,7 +318,18 @@ function verifyToken(req, res, next) {
     return next();
 };
 
-
+function getUserEmail(req) {
+    const token = req.headers['x-access-token'];
+    if (!token) {
+        return null
+    }
+    try {
+        const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+        return decoded.user_email;
+    } catch (err) {
+        return null;
+    }
+};
 
 
 
