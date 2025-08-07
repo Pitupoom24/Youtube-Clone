@@ -71,6 +71,7 @@
     justify-content: space-between;
 }
 
+
 #register-main-layout .register-container .-buttons .-cancel{
     border: none;
     color: #4285F4;
@@ -78,6 +79,7 @@
     font-weight: 600;
     font-size: 1.3rem;
     padding: 0;
+    margin: auto 0;
 }
 
 #register-main-layout .register-container .-buttons .-next{

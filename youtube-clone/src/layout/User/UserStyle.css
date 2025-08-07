@@ -1,0 +1,153 @@
+/* Base styling */
+#user-profile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f6f6f6;
+}
+
+/* Container */
+#user-profile .container {
+    border-radius: 20px;
+    background-color: white;
+    max-width: 680px;
+    min-width: 400px;
+    margin: auto;
+    font-family: 'Helvetica', sans-serif;
+    color: #202124;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+}
+
+#user-profile .container .logo {
+    height: 30px;
+}
+
+/* Header */
+#user-profile .header {
+    font-size: 3rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    letter-spacing: -0.3px;
+}
+
+/* Profile Picture */
+#user-profile .profile-picture {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1.5rem;
+}
+
+/* Row Layout */
+#user-profile .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 1.2rem;
+}
+
+/* Label styling */
+#user-profile .title {
+    font-weight: 500;
+    color: #5f6368;
+    font-size: 1.2rem;
+    min-width: 35%;
+}
+
+/* Detail styling */
+#user-profile .detail,
+#user-profile .edit-detail {
+    font-weight: 400;
+    color: #202124;
+    text-align: right;
+    max-width: 60%;
+    word-break: break-word;
+    font-size: 1.2rem;
+}
+
+/* Matching input field styles */
+#user-profile .edit-detail {
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    width: 100%;
+    text-align: right;
+    font-family: inherit;
+    background-color: #fff;
+    box-sizing: border-box;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+#user-profile .edit-detail:focus {
+    outline: none;
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+}
+
+/* Handle missing values (e.g., user_name) */
+#user-profile .detail p {
+    margin: 0;
+    color: #9aa0a6;
+}
+
+/* Buttons layout */
+#user-profile .buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    width: 100%;
+    padding: 1.5rem 1.5rem 0;
+}
+
+/* General button styling */
+#user-profile button {
+    padding: 10px 20px;
+    font-size: 1.3rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+/* Edit Button (Blue / Cancel: Red) */
+#user-profile .edit-button {
+    background-color: #1a73e8;
+    color: white;
+}
+
+#user-profile .edit-button:hover {
+    background-color: #1669c1;
+}
+
+#user-profile .edit-button.editing {
+    background-color: #d93025;
+}
+
+#user-profile .edit-button.editing:hover {
+    background-color: #c5221f;
+}
+
+/* Save Button (Green when enabled, Gray when disabled) */
+#user-profile .save-button {
+    background-color: #34a853;
+    color: white;
+}
+
+#user-profile .save-button:hover:enabled {
+    background-color: #2c8c46;
+}
+
+#user-profile .save-button:disabled {
+    background-color: #dadce0;
+    color: #5f6368;
+    cursor: not-allowed;
+}

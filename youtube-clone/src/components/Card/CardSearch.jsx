@@ -1,4 +1,7 @@
 import PropTypes from 'prop-types';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEllipsisV } from '@fortawesome/free-solid-svg-icons';
+
 
 function CardSearch({result}) {
     const convertPublicDate = (date) => {
@@ -43,8 +46,10 @@ function CardSearch({result}) {
                     </div>
                     <div className='-channel-name'>{result.channel_name}</div>
                 </div>
-                <div className='-caption'>Detailed review of the new smartphone</div>
-                <div className='-option'>$</div>
+                <div className='-caption'>{result.video_description}</div>
+                <div className='-option'>
+                    <FontAwesomeIcon icon={faEllipsisV} />
+                </div>
             </div>
         </div>
     </div>

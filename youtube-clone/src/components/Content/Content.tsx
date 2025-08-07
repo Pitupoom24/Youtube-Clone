@@ -40,7 +40,7 @@ function Content() {
 
         </section>
 
-        <section id='shorts'>
+        {/* <section id='shorts'>
           <div className='-section-title'>
             <FontAwesomeIcon icon={faCirclePlay} style={{height: "18px" , width: "18px", marginRight: "5px"}}/>
             Shorts</div>
@@ -51,7 +51,7 @@ function Content() {
             ))}
 
           </div>
-        </section>
+        </section> */}
       </section>
     )
   }

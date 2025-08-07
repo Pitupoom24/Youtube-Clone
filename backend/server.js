@@ -102,7 +102,7 @@ app.get('/subscribe', verifyToken, (req, res) => {
     WHERE u.user_email = ?
     `;
 
-    db.query(query, [req.user.email], (err, result) => {
+    db.query(query, [req.user.user_email], (err, result) => {
         if (err) {
             console.error('Error fetching subscriptions:', err);
             res.status(500).send('Error fetching subscriptions');
@@ -118,7 +118,7 @@ app.get('/result', (req, res) => {
     const { search_query } = req.query;
 
     const query = `
-    SELECT vl.video_id, vl.video_title, vl.video_created_at, vl.video_thumbnail,
+    SELECT vl.video_id, vl.video_title, vl.video_created_at, vl.video_thumbnail, vl.video_description,
         c.channel_name, c.channel_profile_picture,
         p.view_count
     FROM videos_long vl
@@ -179,10 +179,11 @@ app.get('/watch', (req, res) => {
             result.status(500).send('Error in searching');
         } else {
             const video = result[0];
-            const comments = video.comments.split('\n').map(comment => {
-                const [username, content] = comment.split(': ');
-                return { [username]: { content } };
-            });
+            // const comments = video.comments.split('\n').map(comment => {
+            //     const [username, content] = comment.split(': ');
+            //     return { [username]: { content } };
+            // });
+            const comments = null;
             video.comments = comments;
             res.json([video]);
         }
@@ -208,8 +209,26 @@ app.get('/user', verifyToken, (req, res) => {
     });
 })
 
-app.post('/user-update', verifyToken, (req, res) => {
+app.get('/user-nav', verifyToken, (req, res) => {
+    const query = `
+    SELECT user_id, user_name, user_email, user_profile_picture, first_name, last_name
+    FROM users
+    WHERE user_email = ?
+    `;
+
+    db.query(query, [req.user.user_email], (err, result) => {
+        if (err) {
+            console.error('Error fetching user information:', err);
+            res.status(500).send('Error fetching user information');
+        } else {
+            res.json(result[0]);
+        }
+    });
+})
+
+app.patch('/user-update', verifyToken, (req, res) => {
     const { user_name, user_profile_picture, first_name, last_name } = req.body;
+    const user_email = req.user.user_email;
 
     const fields = [];
     const values = [];
@@ -242,14 +261,22 @@ app.post('/user-update', verifyToken, (req, res) => {
         SET ${fields.join(', ')}
         WHERE user_email = ?
     `;
-    values.push(req.user.email);
+    values.push(user_email);
+    console.log('Query:', query);
+    console.log('Values:', values);
 
     db.query(query, values, (err, result) => {
         if (err) {
             console.error('Error updating user information:', err);
             res.status(500).send('Error updating user information');
         } else {
-            res.json({ message: 'User information updated successfully' });
+            res.json({ message: 'User information updated successfully',
+                user_email: user_email,
+                user_name: user_name || req.user.user_name,
+                user_profile_picture: user_profile_picture || req.user.user_profile_picture,
+                first_name: first_name || req.user.first_name,
+                last_name: last_name || req.user.last_name
+             });
         }
     });
 });
@@ -275,10 +302,6 @@ function verifyToken(req, res, next) {
 
     return next();
 };
-
-
-
-
 
 
 

@@ -81,6 +81,11 @@
     gap: 20px;
 }
 
+#login-main-layout .-form .-buttons a {
+    margin: auto 0;
+}
+
+
 #login-main-layout .-buttons .-create-account {
     border: none;
     color: #4285F4;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import CustomAlert from '../../components/CustomAlert/CustomAlert';
 import './RegisterStyle.css'
 
 function Register() {
@@ -11,6 +12,7 @@ function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [alert, setAlert] = useState({ message: '', type: '', visible: false });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,21 +34,33 @@ function Register() {
       // Store the token
       localStorage.setItem('token', response.data.token);
 
-      alert('Registration successful!');
+      // alert('Registration successful!');
+      setAlert({ message: 'Registration successful!', type: 'success', visible: true });
+      setTimeout(() => {
+        setAlert({ ...alert, visible: false });
+      }, 3000);
       setFirstName('');
       setLastName('');
       setEmail('');
       setPassword('');
       setConfirmPassword('');
 
-      navigate('/user');
+      navigate('/');
 
     } catch (err) {
       if (err.response) {
-        alert(err.response.data.message || 'An error occurred during registration.');
+        // alert(err.response.data.message || 'An error occurred during registration.');
+        setAlert({ message: err.response.data.message || 'An error occurred during registration.', type: 'error', visible: true });
+        setTimeout(() => {
+          setAlert({ ...alert, visible: false });
+        }, 3000);
         console.error('Error response:', err.response.data);
       } else {
-        alert('Error connecting to the server. ')
+        // alert('Error connecting to the server. ')
+        setAlert({ message: 'Error connecting to the server.', type: 'error', visible: true });
+        setTimeout(() => {
+          setAlert({ ...alert, visible: false });
+        }, 3000);
       }
     }
   }
@@ -55,7 +69,10 @@ function Register() {
     <section id='register-main-layout'>
       <div className='register-container'>
         <div className='-text'>
-          <img src='../../../../public/images/Google_logo.png' alt='Google Logo' className='register-logo' />
+          <a href='/'>
+            <img src='../../../../public/images/Google_logo.png' alt='Google Logo' className='register-logo' />
+          </a>
+
           <h1>Create your Google Account</h1>
           <h3>to continue to YouTube</h3>
           <form className='-form' onSubmit={handleSubmit}>
@@ -72,7 +89,7 @@ function Register() {
             <p>Use 8 or more characters with a mix of letter, numbers & symbols</p>
 
             <div className='-buttons'>
-              <button type='button' className='-cancel'>Sign in instead</button>
+              <a href='/login' className='-cancel'>Sign in instead</a>
               <button type='submit' className='-next'>Next</button>
             </div>
           </form>
@@ -83,7 +100,9 @@ function Register() {
           <p>One account. All of Google working for you.</p>
         </div>
       </div>
+      {alert.visible && <CustomAlert message={alert.message} type={alert.type} onClose={() => setAlert({ ...alert, visible: false })} />}
     </section>
+
   )
 }
 
