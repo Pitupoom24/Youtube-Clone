@@ -196,10 +196,26 @@
     border-radius: 0;
     font-size: 1.3rem;
     outline: none;
-    margin-right: 120px;
+    margin-right: 50px;
     background: transparent;
 }
 
 #watch-main-layout .-comment-input:focus {
    border-bottom: 3px solid #ccc;
+}
+
+#watch-main-layout .-myself button {
+    border: none;
+    border-radius: 20px;
+    height: 35px;
+    padding: 5px 15px;
+    background-color: #606060;
+    color: #eeeeee;
+    font-weight: 550;
+    cursor: pointer;
+}
+
+#watch-main-layout .-myself button:hover {
+    background-color: #00a2ff;
+    color: #f9f9f9;
 }

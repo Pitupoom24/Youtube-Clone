@@ -13,6 +13,7 @@ function Watch() {
     const videoId = searchParams.get('v');
     const [video, setVideo] = useState(null);
     const [error, setError] = useState(null);
+    const [comment, setComment] = useState('');
     const [comments, setComments] = useState([]);
     const [user, setUser] = useState(null);
     const [isSubscribed, setIsSubscribed] = useState(null);
@@ -73,6 +74,28 @@ function Watch() {
         }
     };
 
+    const handleCommentSubmit = async (e) => {
+        e.preventDefault();
+        if (comment.trim() === '') return;
+
+        const token = localStorage.getItem('token');
+        const headers = { 'x-access-token': token };
+
+        try {
+            const resp = await axios.post(
+                'http://localhost:3000/comment',
+                { video_id: video.video_id, comment_text: comment },
+                { headers }
+            );
+            setComment('');
+            const commentsResp = await axios.get(`http://localhost:3000/comments?v=${videoId}`);
+            setComments(commentsResp.data || []);
+            console.log("Add comment successfully, here is resp:", resp);
+        } catch (error) {
+            console.error('Unable to add a comment:', err);
+        }
+    };
+
     useEffect(() => {
         const fetchVideoDetails = async () => {
             try {
@@ -128,8 +151,6 @@ function Watch() {
     }, []);
 
     useEffect(() => {
-
-
         fetchIsSubscribed();
     }, [video?.channel_id]);
 
@@ -187,20 +208,20 @@ function Watch() {
                 <div className='-comments'>
                     <div className='-count'>{comments.length} Comments</div>
 
-                    {user?.user_profile_picture && user?.user_name && (
-                        <div className='-myself'>
+                    {user?.user_name && (
+                        <form className='-myself' onSubmit={handleCommentSubmit}>
                             <div className='-self-profile'>
-                                <img
-                                    src={user.user_profile_picture}
-                                    alt={user.user_name}
-                                />
+                                <img src={user.user_profile_picture} alt={user.user_name} />
                             </div>
                             <input
                                 type='text'
                                 className='-comment-input'
                                 placeholder='Add a comment...'
+                                value={comment}
+                                onChange={(e) => setComment(e.target.value)}
                             />
-                        </div>
+                            <button type='submit'>Comment</button>
+                        </form>
                     )}
 
                     {comments.map((commentObj, idx) => (

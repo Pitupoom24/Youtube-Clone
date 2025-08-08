@@ -214,108 +214,50 @@ app.get('/comments', (req, res) => {
         return;
     }
 
+    const setGroupConcatLimit = `SET SESSION group_concat_max_len = 100000;`;
     const query = `
-     SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', u.user_profile_picture, ': ', cm.comment_text, ': ', cm.comment_updated_at) ORDER BY cm.comment_created_at SEPARATOR '\n') AS comments
+        SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', u.user_profile_picture, ': ', cm.comment_text, ': ', cm.comment_updated_at) 
+        ORDER BY cm.comment_created_at SEPARATOR '\n') AS comments
         FROM comments cm
         JOIN users u ON cm.user_id = u.user_id
-        WHERE cm.video_id = ?
+        WHERE cm.video_id = ?;
     `;
 
-    db.query(query, [v], (error, result) => {
-        if (error) {
-            console.error('Error in searching:', error);
-            res.status(500).send('Error in searching');
+    db.query(setGroupConcatLimit, (err) => {
+        if (err) {
+            console.error('Error setting group_concat_max_len:', err);
+            res.status(500).send('Internal server error');
             return;
         }
 
-        const rawComments = result[0]?.comments;
+        db.query(query, [v], (error, result) => {
+            if (error) {
+                console.error('Error in searching:', error);
+                res.status(500).send('Error in searching');
+                return;
+            }
 
-        if (!rawComments) {
-            res.json([]); // Return empty list if no comments found
-            return;
-        }
+            const rawComments = result[0]?.comments;
 
-        const comments = rawComments.split('\n').map(comment => {
-            const [username, profile, content, updatedAt] = comment.split(': ');
-            return {
-                username,
-                profile,
-                content,
-                updatedAt
-            };
+            if (!rawComments) {
+                res.json([]);
+                return;
+            }
+
+            const comments = rawComments.split('\n').map(comment => {
+                const [username, profile, content, updatedAt] = comment.split(': ');
+                return {
+                    username,
+                    profile,
+                    content,
+                    updatedAt
+                };
+            });
+
+            res.json(comments);
         });
-
-        res.json(comments);
     });
 });
-
-
-// //////////////////////// VDO DISPLAY PAGE //////////////////////
-// app.get('/watch', (req, res) => {
-//     const { v } = req.query;
-//     if (!v) {
-//         res.status(400).send('Invalid video parameter');
-//         return;
-//     }
-
-//     const user_email = getUserEmail(req);
-
-//     const query = `
-//     SELECT 
-//     vl.video_id,
-//     vl.video_title,
-//     vl.video_description,
-//     vl.video_duration,
-//     vl.video_thumbnail,
-//     vl.video_url,
-//     vl.video_created_at,
-//     c.channel_name,
-//     c.channel_profile_picture,
-//     p.view_count,
-//     p.like_count,
-//     (SELECT COUNT(*) FROM channel_subscribe cs WHERE cs.channel_id = vl.channel_id AND cs.user_id = (SELECT u.user_id FROM users u WHERE u.user_email=?)) AS is_subscribed,
-//     (
-//         SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', u.user_profile_picture, ': ', cm.comment_text, ': ', cm.comment_updated_at) ORDER BY cm.comment_created_at SEPARATOR '\n') 
-//         FROM comments cm
-//         JOIN users u ON cm.user_id = u.user_id
-//         WHERE cm.video_id = vl.video_id
-//     ) AS comments
-
-//     FROM videos_long vl
-//         JOIN channels c ON vl.channel_id = c.channel_id
-//         JOIN popular p ON vl.video_id = p.video_id
-
-//     WHERE vl.video_id = ?;
-//     `;
-
-//     db.query(query, [user_email, v], (error, result) => {
-//         if (error) {
-//             console.error('Error in searching:', error);
-//             result.status(500).send('Error in searching');
-//             return;
-//         }
-
-//         if (result.length === 0) {
-//             res.status(404).send('Video not found');
-//             return;
-//         }
-
-//         const video = result[0];
-//         let comments = [];
-
-//         if (video.comments !== null) {
-//             comments = video.comments.split('\n').map(comment => {
-//                 const [username, profile, content, updatedAt] = comment.split(': ');
-//                 return { [username]: { profile, content, updatedAt } };
-//             });
-//         }
-
-//         video.comments = comments;
-//         res.json(video);
-
-//     });
-// });
-
 
 //////////////////////// SUBSCRIBE //////////////////////
 app.post('/subscribe', verifyToken, (req, res) => {
@@ -361,7 +303,7 @@ app.delete('/unsubscribe', verifyToken, (req, res) => {
     });
 });
 
-//////////////////////// IS SUBSCRIBED //////////////////////
+//////////////////////// IS-SUBSCRIBED? //////////////////////
 app.get('/is-subscribed', (req, res) => {
     const { channel_id } = req.query;
     const user_email = getUserEmail(req);
@@ -392,6 +334,25 @@ app.get('/is-subscribed', (req, res) => {
             is_subscribed: result[0].is_subscribed > 0 ? 1 : 0
         });
     });
+});
+
+//////////////////////// ADD NEW COMMENT //////////////////////
+app.post('/comment', verifyToken, (req, res) => {
+    const { comment_text, video_id } = req.body
+    const user_email = req.user.user_email
+    const query = `
+    INSERT INTO comments(video_id, user_id, comment_text, comment_created_at, comment_updated_at )
+    VALUES(?, (SELECT user_id FROM users WHERE user_email=?), ?, NOW(), NOW());
+    `
+    db.query(query, [video_id, user_email, comment_text], (err, result) => {
+        if (err) {
+            console.error('Error inserting a new comment:', err);
+            res.status(500).send('Error inserting a new comment');
+        } else {
+            res.json({ video_id: video_id, user_email: user_email, comment_text: comment_text });
+        }
+    });
+
 });
 
 
