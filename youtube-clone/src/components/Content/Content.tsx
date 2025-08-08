@@ -7,9 +7,14 @@ import CardShort from '../Card/CardShort';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCirclePlay } from '@fortawesome/free-solid-svg-icons';
 
+type Video = {
+  video_id: string;
+  [key: string]: any;
+};
+
 function Content() {
-    const [videos, setVideos] = useState([]);
-    const [shorts, setShorts] = useState([]);
+    const [videos, setVideos] = useState<Video[]>([]);
+    // const [shorts, setShorts] = useState([]);
 
     useEffect(() => {
       const fetchVideos = async () => {
@@ -18,14 +23,14 @@ function Content() {
         setVideos(json);
       };
 
-      const fetchShorts = async () => {
-        const data = await fetch('http://localhost:3000/short');
-        const json = await data.json();
-        setShorts(json);
-      };
+      // const fetchShorts = async () => {
+      //   const data = await fetch('http://localhost:3000/short');
+      //   const json = await data.json();
+      //   setShorts(json);
+      // };
 
       fetchVideos();
-      fetchShorts();
+      // fetchShorts();
     },[]);
 
 
@@ -35,7 +40,8 @@ function Content() {
         <section id='the-cards'>
 
           {videos.map((video, index) => (
-            <CardVideo key={index} content={video}></CardVideo>
+            <a href={`/watch?v=${video.video_id}`}><CardVideo key={index} content={video}></CardVideo></a>
+            
           ))}
 
         </section>

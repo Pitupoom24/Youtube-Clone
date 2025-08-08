@@ -5,6 +5,12 @@ import Nav from '../../components/Nav/Nav'
 import CardSearch from '../../components/Card/CardSearch'
 import './Search.css'
 
+// type Video = {
+//   video_id: string;
+//   [key: string]: any;
+// };
+
+
 function SearchPage() {
     const location = useLocation();
     const query = location.state?.query;
@@ -20,6 +26,7 @@ function SearchPage() {
         if (query){
             fetchSearch();
             console.log(query);
+            console.log(searchResult);
         }
     }, [query])
 
@@ -31,9 +38,10 @@ function SearchPage() {
         <Sidebar></Sidebar>
         <section id='content'>
             <section className='the-cards-search'>
-                {searchResult.map((result, index) => ( <>
-                    {<CardSearch key={index} result={result}></CardSearch>}
-                    </>
+                {searchResult.map((result, index) => (
+                    <a key={index} href={`/watch?v=${result.video_id}`}>
+                        <CardSearch result={result}></CardSearch>
+                    </a>
                 ))}     
             </section>
         </section>

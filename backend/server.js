@@ -158,12 +158,14 @@ app.get('/watch', (req, res) => {
     vl.video_url,
     vl.video_created_at,
     c.channel_name,
+    c.channel_id,
     c.channel_profile_picture,
+    (SELECT COUNT(*) FROM channel_subscribe cs WHERE cs.channel_id = vl.channel_id) AS subscriber_count,
     p.view_count,
     p.like_count,
     (SELECT COUNT(*) FROM channel_subscribe cs WHERE cs.channel_id = vl.channel_id AND cs.user_id = (SELECT u.user_id FROM users u WHERE u.user_email=?)) AS is_subscribed,
     (
-        SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', cm.comment_text) ORDER BY cm.comment_created_at SEPARATOR '\n') 
+        SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', u.user_profile_picture, ': ', cm.comment_text, ': ', cm.comment_updated_at) ORDER BY cm.comment_created_at SEPARATOR '\n') 
         FROM comments cm
         JOIN users u ON cm.user_id = u.user_id
         WHERE cm.video_id = vl.video_id
@@ -193,14 +195,202 @@ app.get('/watch', (req, res) => {
 
         if (video.comments !== null) {
             comments = video.comments.split('\n').map(comment => {
-                const [username, content] = comment.split(': ');
-                return { [username]: { content } };
+                const [username, profile, content, updatedAt] = comment.split(': ');
+                return { [username]: { profile, content, updatedAt } };
             });
         }
 
         video.comments = comments;
-        res.json([video]);
-    
+        res.json(video);
+
+    });
+});
+
+//////////////////////// COMMENTS //////////////////////
+app.get('/comments', (req, res) => {
+    const { v } = req.query;
+    if (!v) {
+        res.status(400).send('Invalid video parameter');
+        return;
+    }
+
+    const query = `
+     SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', u.user_profile_picture, ': ', cm.comment_text, ': ', cm.comment_updated_at) ORDER BY cm.comment_created_at SEPARATOR '\n') AS comments
+        FROM comments cm
+        JOIN users u ON cm.user_id = u.user_id
+        WHERE cm.video_id = ?
+    `;
+
+    db.query(query, [v], (error, result) => {
+        if (error) {
+            console.error('Error in searching:', error);
+            res.status(500).send('Error in searching');
+            return;
+        }
+
+        const rawComments = result[0]?.comments;
+
+        if (!rawComments) {
+            res.json([]); // Return empty list if no comments found
+            return;
+        }
+
+        const comments = rawComments.split('\n').map(comment => {
+            const [username, profile, content, updatedAt] = comment.split(': ');
+            return {
+                username,
+                profile,
+                content,
+                updatedAt
+            };
+        });
+
+        res.json(comments);
+    });
+});
+
+
+// //////////////////////// VDO DISPLAY PAGE //////////////////////
+// app.get('/watch', (req, res) => {
+//     const { v } = req.query;
+//     if (!v) {
+//         res.status(400).send('Invalid video parameter');
+//         return;
+//     }
+
+//     const user_email = getUserEmail(req);
+
+//     const query = `
+//     SELECT 
+//     vl.video_id,
+//     vl.video_title,
+//     vl.video_description,
+//     vl.video_duration,
+//     vl.video_thumbnail,
+//     vl.video_url,
+//     vl.video_created_at,
+//     c.channel_name,
+//     c.channel_profile_picture,
+//     p.view_count,
+//     p.like_count,
+//     (SELECT COUNT(*) FROM channel_subscribe cs WHERE cs.channel_id = vl.channel_id AND cs.user_id = (SELECT u.user_id FROM users u WHERE u.user_email=?)) AS is_subscribed,
+//     (
+//         SELECT GROUP_CONCAT(CONCAT(u.user_name, ': ', u.user_profile_picture, ': ', cm.comment_text, ': ', cm.comment_updated_at) ORDER BY cm.comment_created_at SEPARATOR '\n') 
+//         FROM comments cm
+//         JOIN users u ON cm.user_id = u.user_id
+//         WHERE cm.video_id = vl.video_id
+//     ) AS comments
+
+//     FROM videos_long vl
+//         JOIN channels c ON vl.channel_id = c.channel_id
+//         JOIN popular p ON vl.video_id = p.video_id
+
+//     WHERE vl.video_id = ?;
+//     `;
+
+//     db.query(query, [user_email, v], (error, result) => {
+//         if (error) {
+//             console.error('Error in searching:', error);
+//             result.status(500).send('Error in searching');
+//             return;
+//         }
+
+//         if (result.length === 0) {
+//             res.status(404).send('Video not found');
+//             return;
+//         }
+
+//         const video = result[0];
+//         let comments = [];
+
+//         if (video.comments !== null) {
+//             comments = video.comments.split('\n').map(comment => {
+//                 const [username, profile, content, updatedAt] = comment.split(': ');
+//                 return { [username]: { profile, content, updatedAt } };
+//             });
+//         }
+
+//         video.comments = comments;
+//         res.json(video);
+
+//     });
+// });
+
+
+//////////////////////// SUBSCRIBE //////////////////////
+app.post('/subscribe', verifyToken, (req, res) => {
+    const { channel_id } = req.body;
+    const user_email = req.user.user_email;
+
+    const query = `
+    INSERT INTO channel_subscribe (user_id, channel_id)
+    VALUES (
+        (SELECT user_id FROM users WHERE user_email = ?),
+        ?
+    )
+    `;
+
+    db.query(query, [user_email, channel_id], (err, result) => {
+        if (err) {
+            console.error('Error subscribing to channel:', err);
+            res.status(500).send('Error subscribing to channel');
+        } else {
+            res.json({ message: 'Subscribed successfully', user_email: user_email, channel_id: channel_id });
+        }
+    });
+});
+
+//////////////////////// UNSUBSCRIBE //////////////////////
+app.delete('/unsubscribe', verifyToken, (req, res) => {
+    const { channel_id } = req.body;
+    const user_email = req.user.user_email;
+
+    const query = `
+    DELETE FROM channel_subscribe
+    WHERE user_id = (SELECT user_id FROM users WHERE user_email = ?)
+    AND channel_id = ?
+    `;
+
+    db.query(query, [user_email, channel_id], (err, result) => {
+        if (err) {
+            console.error('Error unsubscribing to channel:', err);
+            res.status(500).send('Error unsubscribing to channel');
+        } else {
+            res.json({ message: 'Unsubscribed successfully', user_email: user_email, channel_id: channel_id });
+        }
+    });
+});
+
+//////////////////////// IS SUBSCRIBED //////////////////////
+app.get('/is-subscribed', (req, res) => {
+    const { channel_id } = req.query;
+    const user_email = getUserEmail(req);
+
+    if (!channel_id) {
+        return res.status(400).json({ error: 'channel_id is required' });
+    }
+
+    if (!user_email) {
+        return res.status(200).json({ signed_in: false, is_subscribed: 0 });
+    }
+
+    const query = `
+        SELECT COUNT(*) AS is_subscribed
+        FROM channel_subscribe
+        WHERE user_id = (SELECT user_id FROM users WHERE user_email = ?)
+        AND channel_id = ?
+    `;
+
+    db.query(query, [user_email, channel_id], (err, result) => {
+        if (err) {
+            console.error('Error checking subscription status:', err);
+            return res.status(500).send('Error checking subscription status');
+        }
+
+        res.json({
+            signed_in: true,
+            is_subscribed: result[0].is_subscribed > 0 ? 1 : 0
+        });
     });
 });
 

@@ -1,0 +1,205 @@
+/* Layout */
+/* #watch-main-layout {
+  display: flex;
+  justify-content: center;
+  background-color: #f9f9f9;
+  padding: 20px 0;
+} */
+
+#watch-main-layout {
+    display: flex;
+    flex-direction: column;
+    padding-top: 8px;
+    background-color: #ffffff;
+}
+
+#watch-main-layout .watch-container {
+    margin-top: 30px;
+    width: 80%;
+    max-width: 1280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    gap: 20px;
+}
+
+/* Video Player */
+#watch-main-layout .-video {
+    position: relative;
+    padding-top: 56.25%;
+
+    /* 16:9 Aspect Ratio */
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+#watch-main-layout .-video-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* Title */
+#watch-main-layout .-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #030303;
+}
+
+/* Header: Channel & Actions */
+#watch-main-layout .-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+}
+
+#watch-main-layout .-channel-logo {
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+#watch-main-layout .-channel-logo img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+#watch-main-layout .-channel-detail {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+#watch-main-layout .-name {
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: #030303;
+}
+
+#watch-main-layout .-subscribers {
+    color: #606060;
+    margin-top: 4px;
+    font-size: 1.2rem;
+}
+
+#watch-main-layout .-subscribe-button-notSubscribed {
+    background-color: #cc0000;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    font-size: 1.2rem;
+    font-weight: 570;
+    border-radius: 20px;
+    cursor: pointer;
+}
+#watch-main-layout .-subscribe-button-subscribed {
+    background-color: #848484;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    font-size: 1.2rem;
+    font-weight: 570;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+#watch-main-layout .-subscribe-button:hover {
+    background-color: #b30000;
+    transition: background-color 0.2s ease-in-out;
+}
+
+#watch-main-layout .-reaction {
+    display: flex;
+    margin-left: 2rem;
+}
+
+#watch-main-layout .-reaction .-like {
+    background: #e3e3e3;
+    border: none;
+    font-size: 1.2rem;
+    font-weight: 520;
+    color: #606060;
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 20px 0 0 20px;
+}
+
+#watch-main-layout .-reaction .-like:hover {
+    background-color: #c4c4c4;
+}
+#watch-main-layout .-reaction .-dislike {
+    background: #e3e3e3;
+    border: none;
+    font-size: 1.2rem;
+    font-weight: 520;
+    color: #606060;
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 0 20px 20px 0;
+}
+
+#watch-main-layout .-reaction .-dislike:hover {
+    background-color: #c4c4c4;
+}
+
+/* Description */
+#watch-main-layout .-detail {
+    font-size: 1.3rem;
+    color: #030303;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    background-color: #f0f0f0;
+    padding: 16px;
+    border-radius: 10px; 
+}
+
+/* Comments Section */
+#watch-main-layout .-comments {
+    margin-top: 10px;
+}
+
+#watch-main-layout .-count {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #030303;
+    margin-bottom: 16px;
+}
+
+#watch-main-layout .-myself {
+    display: flex;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+#watch-main-layout .-self-profile {
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+#watch-main-layout .-self-profile img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+#watch-main-layout .-comment-input {
+    flex-grow: 1;
+    padding: 10px;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    border-radius: 0;
+    font-size: 1.3rem;
+    outline: none;
+    margin-right: 120px;
+    background: transparent;
+}
+
+#watch-main-layout .-comment-input:focus {
+   border-bottom: 3px solid #ccc;
+}

@@ -1,0 +1,50 @@
+#card-comment-layout .card-comment-container {
+    display: flex;
+    height: 40;
+    width: 100%;
+    font-size: 1.4rem;
+    margin: 20px 0;
+}
+
+#card-comment-layout .card-comment-container .-profile {
+    border-radius: 50%;
+    height: 48px;
+    width: 48px;
+    margin-right: 16px;
+}
+
+#card-comment-layout .card-comment-container .-profile img {
+    height: 100%;
+    width: 100%;
+    border-radius: 50%;
+}
+
+#card-comment-layout .card-comment-container .-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100%;
+}
+
+#card-comment-layout .card-comment-container .-text .-head {
+    display: flex;
+    justify-content: flex-start;
+    height: 20px;
+    min-width: 200px;
+    
+}
+
+#card-comment-layout .card-comment-container .-text .-head .-username {
+    font-weight: 600;
+    color: #030303;
+}
+
+#card-comment-layout .card-comment-container .-text .-head .-days {
+    margin-left: 8px;
+    color: #606060;
+    font-size: 1.2rem;
+}
+
+#card-comment-layout .card-comment-container .-text .-content {
+    height: 20px;
+}
